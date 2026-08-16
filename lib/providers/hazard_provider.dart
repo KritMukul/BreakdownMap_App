@@ -6,6 +6,7 @@ import '../data/models/ws_message.dart';
 import '../data/services/api_service.dart';
 import '../data/services/location_service.dart';
 import 'location_provider.dart';
+import 'user_stats_provider.dart';
 import 'websocket_provider.dart';
 
 /// Singleton instance of [ApiService].
@@ -182,6 +183,15 @@ class HazardNotifier extends StateNotifier<HazardState> {
         hazards: newHazards,
         optimisticHazards: newOptimistic,
       );
+
+      // The server just gave the user points for this, so the numbers on the
+      // profile screen are now out of date. Throwing away the cached value
+      // makes it fetch fresh ones the next time the screen is looked at.
+      //
+      // Without this the profile keeps showing the old points until the app
+      // is restarted, because a FutureProvider only runs once and then holds
+      // on to its answer.
+      _ref.invalidate(userStatsProvider);
 
       return serverReport;
     } catch (e) {
