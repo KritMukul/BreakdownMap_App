@@ -1,9 +1,25 @@
+import java.util.Properties
+import java.io.FileInputStream
+
 plugins {
     id("com.android.application")
     id("com.google.gms.google-services")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
+
+// The Google Maps key for the native Android manifest. --dart-define only
+// reaches Dart code, not AndroidManifest.xml, so it needs its own file:
+// secrets.properties (gitignored). Copy secrets.properties.example to make
+// one. Falls back to the checked-in dev key so a plain `flutter run` still
+// builds without any setup.
+val secretsFile = rootProject.file("../secrets.properties")
+val secrets = Properties()
+if (secretsFile.exists()) {
+    FileInputStream(secretsFile).use { secrets.load(it) }
+}
+val mapsApiKey: String =
+    secrets.getProperty("MAPS_API_KEY") ?: "REDACTED-LEAKED-KEY"
 
 android {
     namespace = "com.example.breakdown_map"
@@ -22,6 +38,9 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         multiDexEnabled = true
+
+        // Fills in ${mapsApiKey} in AndroidManifest.xml.
+        manifestPlaceholders["mapsApiKey"] = mapsApiKey
     }
 
     buildTypes {
@@ -41,4 +60,3 @@ kotlin {
 flutter {
     source = "../.."
 }
-

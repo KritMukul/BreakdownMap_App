@@ -43,3 +43,8 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Local secrets — copy the .example files to create your own.
+# See lib/core/config/app_config.dart and android/app/build.gradle.kts.
+dart_define.json
+secrets.properties
