@@ -25,14 +25,16 @@ class AppConfig {
   static const String wsUrl = 'ws://$apiHost:$apiPort/ws';
 
   // ── API Keys ────────────────────────────────
-  // Falls back to the checked-in dev key if nothing is supplied. The same
-  // key also has to be set for the native Android manifest — see
-  // android/secrets.properties.example, since --dart-define only reaches
-  // Dart code, not the manifest.
-  static const String googleMapsApiKey = String.fromEnvironment(
-    'MAPS_API_KEY',
-    defaultValue: 'REDACTED-LEAKED-KEY',
-  );
+  // No checked-in fallback, on purpose: a default key committed here is what
+  // leaked the previous one. Supply it via
+  // --dart-define-from-file=dart_define.json (copy dart_define.example.json).
+  // The same key also has to reach the native Android manifest through
+  // android/secrets.properties — --dart-define only reaches Dart code.
+  static const String googleMapsApiKey = String.fromEnvironment('MAPS_API_KEY');
+
+  /// False when no key was supplied at build time, so startup can fail loudly
+  /// instead of rendering a silently blank map.
+  static bool get hasMapsApiKey => googleMapsApiKey.isNotEmpty;
 
   // ── Spatial thresholds ──────────────────────
   static const double approachAlertMeters = 300.0;

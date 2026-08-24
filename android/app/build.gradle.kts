@@ -11,15 +11,20 @@ plugins {
 // The Google Maps key for the native Android manifest. --dart-define only
 // reaches Dart code, not AndroidManifest.xml, so it needs its own file:
 // secrets.properties (gitignored). Copy secrets.properties.example to make
-// one. Falls back to the checked-in dev key so a plain `flutter run` still
-// builds without any setup.
+// one. There is deliberately no checked-in fallback — the build fails with a
+// clear message instead of shipping a shared key.
 val secretsFile = rootProject.file("../secrets.properties")
 val secrets = Properties()
 if (secretsFile.exists()) {
     FileInputStream(secretsFile).use { secrets.load(it) }
 }
 val mapsApiKey: String =
-    secrets.getProperty("MAPS_API_KEY") ?: "REDACTED-LEAKED-KEY"
+    secrets.getProperty("MAPS_API_KEY")
+        ?: System.getenv("MAPS_API_KEY")
+        ?: throw GradleException(
+            "MAPS_API_KEY is not set. Copy secrets.properties.example to " +
+                "secrets.properties and fill in your Google Maps key."
+        )
 
 android {
     namespace = "com.example.breakdown_map"
